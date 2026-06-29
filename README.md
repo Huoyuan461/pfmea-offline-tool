@@ -13,6 +13,9 @@
 - 支持从流程图、FMEA、评分规则 Excel 重建工作状态
 - 支持把持续修改状态沉淀到 `pfmea/chats/*.json`
 - 支持基于当前 chat 状态继续导出控制计划
+- 已补充更新记录和后续维护流程：
+  - `CHANGELOG.md`
+  - `UPDATE_WORKFLOW.md`
 
 ## 快速开始
 
