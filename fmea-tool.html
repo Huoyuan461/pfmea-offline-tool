@@ -1,0 +1,2637 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PFMEA问题分析工具</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f6f8;
+      --bg-2: #eaf1f4;
+      --panel: #ffffff;
+      --panel-2: #f5f8fa;
+      --panel-3: #ecf4f3;
+      --text: #17212b;
+      --muted: #687786;
+      --soft: #8b9baa;
+      --line: #d9e2e8;
+      --line-strong: #bfccd6;
+      --brand: #16697a;
+      --brand-2: #0f4f60;
+      --brand-soft: #e3f3f4;
+      --amber: #c57a19;
+      --amber-soft: #fff2dc;
+      --ok: #247453;
+      --ok-soft: #e2f3ea;
+      --bad: #b42318;
+      --bad-soft: #ffe7e2;
+      --focus: #b9e4ea;
+      --shadow: 0 18px 48px rgba(22, 35, 50, .10);
+      --shadow-soft: 0 8px 24px rgba(22, 35, 50, .06);
+      font-family: "Inter", "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, rgba(22, 105, 122, .09), transparent 240px),
+        linear-gradient(90deg, rgba(197, 122, 25, .06), transparent 320px),
+        var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 251, 252, .92);
+      border-bottom: 1px solid rgba(191, 204, 214, .72);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 15px 18px;
+    }
+
+    .brand-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 168px;
+      height: auto;
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    .brand-title {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.2;
+      letter-spacing: 0;
+      color: #102a36;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 5px;
+      font-size: 12px;
+    }
+
+    .creator {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 6px;
+      color: var(--soft);
+      font-size: 12px;
+    }
+
+    .creator a {
+      color: var(--brand);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .creator a:hover {
+      text-decoration: underline;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button, .file-label {
+      min-height: 34px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #fff, #f8fafb);
+      color: var(--text);
+      padding: 7px 12px;
+      font: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 1px 2px rgba(16, 42, 54, .04);
+      transition: border-color .14s ease, background .14s ease, color .14s ease, transform .14s ease;
+    }
+
+    button.primary {
+      background: linear-gradient(180deg, #1c7f92, var(--brand));
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    button.primary:hover { background: var(--brand-2); }
+    button:hover, .file-label:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+    button:active, .file-label:active { transform: translateY(0); }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+      transform: none;
+    }
+
+    input[type=file] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 306px minmax(0, 1fr);
+      gap: 16px;
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: calc(100vh - 74px);
+    }
+
+    aside, section.panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    aside {
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 86px;
+      height: calc(100vh - 104px);
+    }
+
+    .side-head {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 10px;
+      background: linear-gradient(180deg, #ffffff, #f7fafb);
+    }
+
+    .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      font: inherit;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(16, 42, 54, .04) inset;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      background: linear-gradient(180deg, #f8fbfb, #eef5f6);
+      border: 1px solid #dfeaec;
+      border-radius: 6px;
+      padding: 9px 10px;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 19px;
+      line-height: 1;
+      color: var(--brand-2);
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .op-list {
+      overflow: auto;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+
+    .op-item {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      padding: 9px 10px;
+      text-align: left;
+      min-height: auto;
+      white-space: normal;
+      box-shadow: none;
+    }
+
+    .op-item.active {
+      background: linear-gradient(180deg, #eefafa, #e2f2f4);
+      border-color: #9bd2dc;
+      box-shadow: 0 6px 16px rgba(22, 105, 122, .10);
+    }
+
+    .op-item:hover {
+      background: #f2f7f8;
+    }
+
+    .op-code {
+      font-weight: 700;
+      color: var(--brand-2);
+      display: block;
+    }
+
+    .op-desc {
+      display: block;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+      font-size: 12px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-rows: auto auto minmax(260px, 1fr);
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel {
+      padding: 16px;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--brand), #4a9a8d, var(--amber));
+      opacity: .84;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0;
+      color: #142d38;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .import-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .export-meta {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 150px 150px minmax(240px, 1fr) minmax(240px, 1fr);
+      gap: 12px;
+      align-items: end;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fbfdfd, #f5f8f9);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .import-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: linear-gradient(180deg, #fbfdfd, #f4f8f9);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 10px;
+      align-items: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .import-box strong {
+      font-size: 13px;
+      color: #203542;
+    }
+    .file-status {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      min-height: 20px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e9eef4;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .file-status.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .file-status.loading {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .file-status.error {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .import-box .file-label {
+      grid-row: span 2;
+      align-self: stretch;
+      display: inline-flex;
+      align-items: center;
+    }
+    .file-name {
+      color: var(--muted);
+      font-size: 12px;
+      min-height: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .issue-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    label.field {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    input[type=text], input[type=date], textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(16, 42, 54, .04) inset;
+      transition: border-color .14s ease, box-shadow .14s ease;
+    }
+
+    input[type=text]:focus, input[type=date]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #7fc4cf;
+      box-shadow: 0 0 0 3px rgba(127, 196, 207, .24);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .issue-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .suggestions {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .history-tools {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) 180px auto auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    .history-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      max-height: 300px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .history-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .suggestion {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      display: grid;
+      gap: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .suggestion.pending { border-left: 4px solid var(--amber); }
+    .suggestion.done { border-left: 4px solid var(--ok); opacity: .82; }
+    .suggestion.unmatched { border-left: 4px solid var(--bad); }
+
+    .suggestion-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e9eef4;
+      color: #344255;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--amber-soft); color: var(--amber); }
+    .badge.bad { background: var(--bad-soft); color: var(--bad); }
+
+    .suggestion-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .suggestion-grid > div {
+      white-space: pre-line;
+    }
+
+    .suggestion-grid b {
+      color: var(--text);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: auto;
+      background: #fff;
+      max-height: 62vh;
+      box-shadow: var(--shadow-soft);
+    }
+
+    table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-size: 12px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px 9px;
+      vertical-align: top;
+      line-height: 1.35;
+      max-width: 290px;
+      min-width: 70px;
+      overflow-wrap: anywhere;
+      background: #fff;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, #ecf5f6, #dfecef);
+      font-weight: 700;
+      color: #263642;
+      border-bottom-color: var(--line-strong);
+    }
+
+    tbody tr:nth-child(even) td { background: #fbfcfd; }
+    tbody tr:hover td { background: #f0f8f9; }
+
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      min-width: 190px;
+      max-width: 270px;
+      box-shadow: 1px 0 0 var(--line);
+    }
+
+    th:first-child {
+      z-index: 3;
+    }
+
+    td[contenteditable=true] {
+      outline: none;
+    }
+
+    td[contenteditable=true]:focus {
+      box-shadow: inset 0 0 0 2px var(--focus);
+      background: #fbfeff;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 28px;
+      text-align: center;
+      background: repeating-linear-gradient(-45deg, #fafcfd, #fafcfd 10px, #f5f8fa 10px, #f5f8fa 20px);
+      border-radius: 8px;
+    }
+
+    .rating-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .rating-col {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .rating-col h3 {
+      margin: 0;
+      padding: 9px 11px;
+      background: linear-gradient(180deg, #f4faf9, #e8f2f2);
+      font-size: 13px;
+    }
+
+    .rating-list {
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .rating-row {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 8px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      background: #142d38;
+      color: #fff;
+      border-radius: 8px;
+      padding: 11px 13px;
+      max-width: 360px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+      aside {
+        max-height: 360px;
+        position: relative;
+        top: auto;
+        height: auto;
+      }
+      .import-grid, .rating-panel { grid-template-columns: 1fr; }
+      .issue-grid { grid-template-columns: 1fr; }
+      .history-tools, .history-summary, .history-item { grid-template-columns: 1fr; }
+      .export-meta { grid-template-columns: 1fr; }
+      .topbar { grid-template-columns: 1fr; }
+      .brand-head { align-items: flex-start; }
+      .brand-logo { width: 132px; }
+      .toolbar { justify-content: flex-start; }
+      .import-box { grid-template-columns: 1fr; }
+      .import-box .file-label { grid-row: auto; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand-head">
+        <img class="brand-logo" src="logo.png" alt="TENNECO">
+        <div class="brand-title">
+          <h1>PFMEA问题分析工具</h1>
+          <div class="subtitle">读取流程图、现有FMEA和评分规则，新增问题后生成待确认FMEA建议</div>
+          <div class="creator">
+            <span>制作人：Huo Yu'an</span>
+            <span>邮箱：<a href="mailto:yuan.huo@tenneco.com">yuan.huo@tenneco.com</a></span>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="exportCsvBtn">导出FMEA CSV</button>
+        <button id="exportXlsxBtn">导出FMEA Excel</button>
+        <button id="exportJsonBtn">导出项目JSON</button>
+        <label class="file-label" for="importJson">导入项目JSON</label>
+        <input id="importJson" type="file" accept=".json,application/json">
+        <button id="clearBtn">清空本地数据</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="side-head">
+        <input id="opSearch" class="search" type="text" placeholder="搜索工序、OP编号、关键词">
+        <div class="stats">
+          <div class="stat"><b id="opCount">0</b><span>流程工序</span></div>
+          <div class="stat"><b id="fmeaCount">0</b><span>FMEA条目</span></div>
+          <div class="stat"><b id="issueCount">0</b><span>问题总结</span></div>
+          <div class="stat"><b id="suggestionCount">0</b><span>待确认</span></div>
+        </div>
+      </div>
+      <div id="opList" class="op-list">
+        <div class="empty">导入流程图后显示工序</div>
+      </div>
+    </aside>
+
+    <div class="content">
+      <section class="panel">
+        <div class="panel-title">
+          <h2>文件导入</h2>
+          <span class="hint">支持.xlsx和.csv；浏览器本地解析，不上传文件</span>
+        </div>
+        <div class="import-grid">
+          <div class="import-box">
+            <strong>流程图.xlsx</strong>
+            <span id="flowStatus" class="file-status">待导入</span>
+            <label class="file-label" for="flowFile">选择流程图</label>
+            <input id="flowFile" type="file" accept=".xlsx,.csv">
+            <div id="flowName" class="file-name">未导入</div>
+          </div>
+          <div class="import-box">
+            <strong>FMEA文件.xlsx</strong>
+            <span id="fmeaStatus" class="file-status">待导入</span>
+            <label class="file-label" for="fmeaFile">选择FMEA</label>
+            <input id="fmeaFile" type="file" accept=".xlsx,.csv">
+            <div id="fmeaName" class="file-name">未导入</div>
+          </div>
+          <div class="import-box">
+            <strong>规则.xlsx</strong>
+            <span id="ruleStatus" class="file-status">待导入</span>
+            <label class="file-label" for="ruleFile">选择评分规则</label>
+            <input id="ruleFile" type="file" accept=".xlsx,.csv">
+            <div id="ruleName" class="file-name">未导入</div>
+          </div>
+        </div>
+        <div class="export-meta">
+          <label class="field">
+            导出版本号
+            <input id="exportVersion" type="text" placeholder="自动填充">
+          </label>
+          <label class="field">
+            更新日期
+            <input id="exportDate" type="date">
+          </label>
+          <label class="field">
+            变更描述 / Brief of the modification
+            <input id="exportDescription" type="text" placeholder="更新PFMEA问题总结及失效分析 / Update PFMEA issue summary and failure analysis">
+          </label>
+          <label class="field">
+            更改原因 / Change the reason
+            <input id="exportReason" type="text" placeholder="根据问题总结更新PFMEA / Update PFMEA based on issue summary">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h2>问题总结专区</h2>
+          <span class="hint">新增后先形成建议，确认后写入FMEA</span>
+        </div>
+        <div class="issue-grid">
+          <label class="field" style="grid-row: span 2;">
+            潜在失效模式
+            <textarea id="issueDesc" placeholder="例如：高度测量不正确 / Incorrect height measurement"></textarea>
+          </label>
+          <label class="field">
+            过程功能/工序线索
+            <input id="issueLocation" type="text" placeholder="OP编号、工序名称或设备">
+          </label>
+          <label class="field">
+            要求
+            <input id="issueRequirement" type="text" placeholder="功能要求或过程要求">
+          </label>
+          <label class="field">
+            潜在失效模式后果
+            <input id="issueEffect" type="text" placeholder="影响下一工序、客户抱怨、无法追溯等">
+          </label>
+          <label class="field">
+            严重度S
+            <input id="issueSeverity" type="text" placeholder="1-10">
+          </label>
+          <label class="field">
+            潜在要因
+            <input id="issueCause" type="text" placeholder="操作不当、设备故障、程序错误等">
+          </label>
+          <label class="field">
+            发生率O
+            <input id="issueOccurrence" type="text" placeholder="1-10">
+          </label>
+          <label class="field">
+            现有过程控制预防
+            <input id="issueAction" type="text" placeholder="作业指导、培训、防错、维护等">
+          </label>
+          <label class="field">
+            现有过程控制探测
+            <input id="issueDetectionControl" type="text" placeholder="目视、检具、首末件、100%检测等">
+          </label>
+          <label class="field">
+            探测率D
+            <input id="issueDetection" type="text" placeholder="1-10">
+          </label>
+          <label class="field">
+            建议措施
+            <input id="issueRecommendedAction" type="text" placeholder="建议改善措施">
+          </label>
+          <label class="field">
+            责任及目标完成日期
+            <input id="issueOwner" type="text" placeholder="责任人">
+          </label>
+          <label class="field">
+            日期
+            <input id="issueDate" type="date">
+          </label>
+        </div>
+        <div class="issue-actions">
+          <button id="autoScoreBtn">自主分析S/O/D</button>
+          <button id="reanalyzeBtn">重新分析全部问题</button>
+          <button class="primary" id="addIssueBtn">新增问题并分析</button>
+        </div>
+        <div id="suggestions" class="suggestions"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h2>历史问题总结</h2>
+          <span class="hint">手动录入历史问题，并持续统计问题总结专区新增的问题</span>
+        </div>
+        <div class="history-tools">
+          <label class="field">
+            历史问题
+            <input id="historyDesc" type="text" placeholder="输入历史问题描述">
+          </label>
+          <label class="field">
+            工序/线索
+            <input id="historyOp" type="text" placeholder="OP编号或工序">
+          </label>
+          <button id="addHistoryBtn">新增历史问题</button>
+          <button id="exportHistoryBtn">导出历史CSV</button>
+        </div>
+        <div class="history-summary">
+          <div class="stat"><b id="historyTotal">0</b><span>历史问题总数</span></div>
+          <div class="stat"><b id="historyManual">0</b><span>手动录入</span></div>
+          <div class="stat"><b id="historyFromIssues">0</b><span>来自问题总结</span></div>
+          <div class="stat"><b id="historyTopOp">-</b><span>最多问题工序</span></div>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="empty">暂无历史问题</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h2 id="tableTitle">FMEA表</h2>
+          <span id="tableHint" class="hint">导入FMEA后显示条目；单元格可直接编辑</span>
+        </div>
+        <div id="ratingPanel" class="rating-panel" style="display:none;"></div>
+        <div id="fmeaTableWrap" class="table-wrap">
+          <div class="empty">请先导入FMEA文件</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const FMEA_COLUMNS = [
+      ["processFunction", "过程功能 / Process Function"],
+      ["requirement", "要求 / Requirements"],
+      ["failureMode", "潜在失效模式 / Potential Failure Mode"],
+      ["effect", "失效后果 / Potential Consequences"],
+      ["severity", "S"],
+      ["classify", "分类"],
+      ["cause", "潜在要因 / Potential Cause"],
+      ["occurrence", "O"],
+      ["prevention", "现有过程控制预防"],
+      ["detectionControl", "现有过程控制探测"],
+      ["detection", "D"],
+      ["rpn", "RPN"],
+      ["recommendedAction", "建议措施"],
+      ["responsibility", "责任及目标完成日期"],
+      ["actionTaken", "采取措施和生效日期"],
+      ["resultS", "措施结果S"],
+      ["resultO", "措施结果O"],
+      ["resultD", "措施结果D"],
+      ["resultRpn", "措施结果RPN"],
+      ["sourceIssue", "来源问题"]
+    ];
+
+    const STORAGE_KEY = "pfmea_offline_tool_v1";
+
+    const state = {
+      fileNames: { flow: "", fmea: "", rule: "" },
+      flowOps: [],
+      fmeaRows: [],
+      ratings: { severity: [], occurrence: [], detection: [] },
+      issues: [],
+      historyIssues: [],
+      suggestions: [],
+      selectedOp: "",
+      opSearch: "",
+      fmeaTemplateBase64: "",
+      fmeaSheetName: "",
+      fmeaSheetPath: "",
+      changeRecordSheetPath: "",
+      directorySheetPath: "",
+      exportMeta: {
+        version: "",
+        date: "",
+        description: "更新PFMEA问题总结及失效分析 / Update PFMEA issue summary and failure analysis",
+        reason: "根据问题总结更新PFMEA / Update PFMEA based on issue summary",
+        changeDocNo: "",
+        directoryDocNo: "",
+        directoryName: "CAT C7.1TTA",
+        directoryRemark: "A/1",
+        changeRecordNextRow: 0,
+        directoryNextRow: 0,
+        directorySeq: ""
+      }
+    };
+
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.style.display = "block";
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => el.style.display = "none", 2600);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, opSearch: "" }));
+      } catch (err) {
+        console.warn(err);
+        const slimState = { ...state, opSearch: "", fmeaTemplateBase64: "" };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slimState));
+        showToast("本地空间不足，已保存数据；Excel模板需重新导入FMEA文件后导出");
+      }
+      render();
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const saved = JSON.parse(raw);
+        Object.assign(state, saved);
+        state.opSearch = "";
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function persistStateOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, opSearch: "" }));
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+
+    function incrementVersion(version) {
+      const text = String(version || "").trim();
+      const slash = text.match(/^([A-Za-z]+\/)(\d+)$/);
+      if (slash) return `${slash[1]}${Number(slash[2]) + 1}`;
+      const parts = text.match(/^(\d+)(?:\.(\d+))?$/);
+      if (parts) {
+        if (parts[2] != null) return `${parts[1]}.${Number(parts[2]) + 1}`;
+        return `${parts[1]}.1`;
+      }
+      return text || "1.0";
+    }
+
+    function normalizeDateValue(value) {
+      if (!value) return today();
+      const text = String(value);
+      const match = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (match) return `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
+      return today();
+    }
+
+    function normalize(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/[，。；：、,.。;:()（）\[\]【】/\\_-]/g, "");
+    }
+
+    function displayText(text) {
+      return String(text || "").replace(/\n/g, " / ").trim();
+    }
+
+    function extractOpCode(text) {
+      const match = String(text || "").match(/OP\s*\d+(?:\s*\(\s*ST\s*\d+\s*\))?/i);
+      return match ? match[0].replace(/\s+/g, "").toUpperCase() : "";
+    }
+
+    function opBase(code) {
+      const match = String(code || "").toUpperCase().match(/OP\d+/);
+      return match ? match[0] : "";
+    }
+
+    function sameOpCode(left, right) {
+      const a = opBase(left);
+      const b = opBase(right);
+      return !!a && !!b && a === b;
+    }
+
+    function tokenize(text) {
+      const raw = String(text || "").toLowerCase();
+      const english = raw.match(/[a-z0-9]{3,}/g) || [];
+      const chinese = raw.match(/[\u4e00-\u9fa5]{2,}/g) || [];
+      const chunks = [];
+      for (const word of chinese) {
+        chunks.push(word);
+        for (let i = 0; i <= word.length - 2; i++) chunks.push(word.slice(i, i + 2));
+        for (let i = 0; i <= word.length - 3; i++) chunks.push(word.slice(i, i + 3));
+      }
+      return [...new Set([...english, ...chunks])].filter(t => !["cat", "tta", "doc", "dpf", "the", "and", "with"].includes(t));
+    }
+
+    function meaningfulTokens(text) {
+      const stop = new Set([
+        "失效", "模式", "影响", "过程", "产品", "零件", "客户", "操作", "检测", "探测", "控制", "当前",
+        "failure", "mode", "effect", "process", "product", "part", "control", "detect", "detection",
+        "current", "operator", "customer", "through", "will", "may", "with", "that", "and", "the"
+      ]);
+      return tokenize(text).filter(token => {
+        const n = normalize(token);
+        return n.length >= 2 && !stop.has(n) && !/^\d+$/.test(n);
+      });
+    }
+
+    function briefRuleText(item) {
+      const text = displayText(`${item.title || ""} ${item.criteria || ""}`);
+      return text.length > 90 ? `${text.slice(0, 90)}...` : text;
+    }
+
+    function calcRpn(s, o, d) {
+      const a = Number(s), b = Number(o), c = Number(d);
+      return Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c) && a && b && c ? String(a * b * c) : "";
+    }
+
+    function scoreFromRules(kind, text, manualValue = "") {
+      const manual = String(manualValue || "").trim();
+      const autoReason = arguments[3];
+      if (autoReason?.value && autoReason.value === manual) return autoReason;
+      if (/^(10|[1-9])$/.test(manual)) return { value: manual, reason: "手动填写" };
+      const candidates = state.ratings[kind] || [];
+      if (!candidates.length) {
+        return { value: "", reason: "未导入规则文件，无法自动评分" };
+      }
+      const hay = normalize(text);
+      const inputTokens = meaningfulTokens(text).map(normalize);
+      let best = null;
+      for (const item of candidates) {
+        const rank = String(item.rank || "").trim();
+        if (!/^(10|[1-9])$/.test(rank)) continue;
+        const ruleText = `${item.title || ""} ${item.criteria || ""}`;
+        const tokens = meaningfulTokens(ruleText);
+        let score = 0;
+        const hits = [];
+        for (const token of tokens) {
+          const n = normalize(token);
+          const direct = n && hay.includes(n);
+          const reverse = inputTokens.some(input => input.length >= 3 && n.includes(input));
+          if (direct || reverse) {
+            score += token.length >= 4 ? 5 : 2;
+            if (hits.length < 4) hits.push(token);
+          }
+        }
+        if (score > 0 && (!best || score > best.score || (score === best.score && Number(rank) > Number(best.value)))) {
+          best = {
+            value: rank,
+            score,
+            reason: `匹配规则文件Rank ${rank}：${hits.join("、")}；${briefRuleText(item)}`
+          };
+        }
+      }
+      if (best) return best;
+      const heuristic = heuristicScoreFromRules(kind, text);
+      if (heuristic.value) return heuristic;
+      return { value: "", reason: "规则文件未命中，需人工确认" };
+    }
+
+    function autoScoreIssue(issue, inherited = {}) {
+      const severityText = [issue.effect, issue.description, issue.requirement, inherited.effect, inherited.failureMode].filter(Boolean).join(" ");
+      const occurrenceText = [issue.cause, issue.description, issue.requirement, inherited.cause].filter(Boolean).join(" ");
+      const detectionText = [issue.detectionControl, issue.action, issue.recommendedAction, inherited.detectionControl, inherited.prevention].filter(Boolean).join(" ");
+      const scores = {
+        severity: scoreFromRules("severity", severityText, issue.severity, issue.scoreReasons?.severity),
+        occurrence: scoreFromRules("occurrence", occurrenceText, issue.occurrence, issue.scoreReasons?.occurrence),
+        detection: scoreFromRules("detection", detectionText, issue.detection, issue.scoreReasons?.detection)
+      };
+      if (!issue.severity && !scores.severity.value && inherited.severity) {
+        scores.severity = { value: inherited.severity, reason: "参考相似FMEA条款既有S评分" };
+      }
+      if (!issue.occurrence && !scores.occurrence.value && inherited.occurrence) {
+        scores.occurrence = { value: inherited.occurrence, reason: "参考相似FMEA条款既有O评分" };
+      }
+      if (!issue.detection && !scores.detection.value && inherited.detection) {
+        scores.detection = { value: inherited.detection, reason: "参考相似FMEA条款既有D评分" };
+      }
+      return scores;
+    }
+
+    function ratingByRank(kind, rank) {
+      return (state.ratings[kind] || []).find(item => String(item.rank || "").trim() === String(rank));
+    }
+
+    function heuristicScoreFromRules(kind, text) {
+      const n = normalize(text);
+      if (!n) return { value: "", reason: "未输入足够信息" };
+      let rank = "";
+      let basis = "";
+
+      if (kind === "severity") {
+        if (/(安全|法规|法律|危害|伤害|safety|regulat|noncompl)/i.test(text)) {
+          rank = /无警告|withoutwarning/i.test(n) ? "10" : "9";
+          basis = "安全/法规影响";
+        } else if (/(无法进行|无法继续|不能进行|功能失效|主要功能|停线|停止发运|lineshutdown|stopship|primaryfunction|cannotcontinue)/i.test(text)) {
+          rank = "8";
+          basis = "主要功能或生产中断影响";
+        } else if (/(影响下一工序|影响焊接|深度|尺寸不合格|性能降低|degradation|reducedlevel|nextstep)/i.test(text)) {
+          rank = "7";
+          basis = "主要功能降低或影响后续工序";
+        } else if (/(返工|报废|scrap|rework|不合格|破损|损坏)/i.test(text)) {
+          rank = /100%|全部|停线/i.test(text) ? "6" : "5";
+          basis = "制造过程返工/报废影响";
+        } else if (/(客户抱怨|外观|噪音|追溯|complain|appearance|noise|traceability|无法追溯)/i.test(text)) {
+          rank = "4";
+          basis = "客户可感知或追溯影响";
+        } else if (/(轻微|不便利|minor|slight)/i.test(text)) {
+          rank = "2";
+          basis = "轻微过程影响";
+        }
+      }
+
+      if (kind === "occurrence") {
+        if (/(频繁|经常|反复|大量|veryhigh|high|>100|1in10)/i.test(text)) {
+          rank = "10";
+          basis = "发生可能性很高";
+        } else if (/(设备故障|系统故障|未校准|未维护|人工|手动|操作不当|遗漏|错误|manual|misoperation|malfunction|notcalibrated)/i.test(text)) {
+          rank = "3";
+          basis = "人工/设备/维护类原因，按低到中等发生可能性估计";
+        } else if (/(偶发|偶尔|部分|moderate|occasion)/i.test(text)) {
+          rank = "5";
+          basis = "中等发生可能性";
+        } else if (/(预防|防错|消除|不能发生|eliminated|preventive|pokayoke)/i.test(text)) {
+          rank = "1";
+          basis = "预防控制可消除或显著降低原因";
+        }
+      }
+
+      if (kind === "detection") {
+        if (/(无控制|没有控制|没有检查|未检查|无法检测|不能检测|nocurrent|cannotdetect|nodetection)/i.test(text)) {
+          rank = "10";
+          basis = "无探测机会或无当前控制";
+        } else if (/(随机|抽检|random|audit)/i.test(text)) {
+          rank = "9";
+          basis = "随机审核类探测";
+        } else if (/(目视|触摸|听|visual|tactile|audible)/i.test(text)) {
+          rank = /工位|本工位|instation|source/i.test(text) ? "7" : "8";
+          basis = "人工目视/感官探测";
+        } else if (/(量具|检具|卡尺|测量|variable|gauge|caliper|measurement|基准件)/i.test(text)) {
+          rank = "6";
+          basis = "量具/检具/测量类探测";
+        } else if (/(自动检测|自动控制|扫码|锁止|无法进行|100%|automated|lock|scan|cannotcontinue)/i.test(text)) {
+          rank = /(防错|防呆|prevent|不能制造|cannotbemade|pokayoke)/i.test(text) ? "2" : "4";
+          basis = "自动控制或100%探测";
+        }
+      }
+
+      if (!rank) return { value: "", reason: "规则文件未命中，需人工确认" };
+      const rule = ratingByRank(kind, rank);
+      if (!rule) return { value: "", reason: "规则文件中未找到对应Rank" };
+      return {
+        value: rank,
+        reason: `${basis}，对应规则文件Rank ${rank}：${briefRuleText(rule)}`
+      };
+    }
+
+    function csvEscape(value) {
+      const text = String(value ?? "");
+      return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+
+    function downloadText(name, text, type) {
+      const blob = new Blob([text], { type });
+      downloadBlob(name, blob);
+    }
+
+    function downloadBlob(name, blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function parseWorkbookFile(file) {
+      const ext = file.name.toLowerCase().split(".").pop();
+      if (ext === "csv") {
+        const text = await file.text();
+        return { sheets: [{ name: file.name.replace(/\.csv$/i, ""), rows: parseCsv(text) }] };
+      }
+      if (ext !== "xlsx") throw new Error("仅支持.xlsx或.csv文件");
+      const buffer = await file.arrayBuffer();
+      const workbook = await parseXlsx(buffer);
+      workbook.buffer = buffer;
+      return workbook;
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], cell = "", quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (quoted) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            quoted = false;
+          } else {
+            cell += ch;
+          }
+        } else if (ch === '"') {
+          quoted = true;
+        } else if (ch === ",") {
+          row.push(cell);
+          cell = "";
+        } else if (ch === "\n") {
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = "";
+        } else if (ch !== "\r") {
+          cell += ch;
+        }
+      }
+      row.push(cell);
+      rows.push(row);
+      return rows;
+    }
+
+    async function parseXlsx(buffer) {
+      const zip = await readZip(buffer);
+      const text = name => zip[name] ? new TextDecoder().decode(zip[name]) : "";
+      const workbookXml = text("xl/workbook.xml");
+      const relsXml = text("xl/_rels/workbook.xml.rels");
+      const sharedXml = text("xl/sharedStrings.xml");
+      const sharedStrings = parseSharedStrings(sharedXml);
+      const sheets = parseWorkbookSheets(workbookXml, relsXml);
+      return {
+        sheets: sheets.map(sheet => ({
+          name: sheet.name,
+          path: sheet.path,
+          rows: parseSheetRows(text(sheet.path), sharedStrings)
+        }))
+      };
+    }
+
+    async function readZip(buffer) {
+      const view = new DataView(buffer);
+      let eocd = -1;
+      for (let i = view.byteLength - 22; i >= Math.max(0, view.byteLength - 66000); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new Error("无法读取xlsx压缩目录");
+      const total = view.getUint16(eocd + 10, true);
+      const centralOffset = view.getUint32(eocd + 16, true);
+      const files = {};
+      let ptr = centralOffset;
+      for (let i = 0; i < total; i++) {
+        if (view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true);
+        const compressedSize = view.getUint32(ptr + 20, true);
+        const nameLen = view.getUint16(ptr + 28, true);
+        const extraLen = view.getUint16(ptr + 30, true);
+        const commentLen = view.getUint16(ptr + 32, true);
+        const localOffset = view.getUint32(ptr + 42, true);
+        const name = new TextDecoder().decode(new Uint8Array(buffer, ptr + 46, nameLen));
+        const localNameLen = view.getUint16(localOffset + 26, true);
+        const localExtraLen = view.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+        const compressed = buffer.slice(dataStart, dataStart + compressedSize);
+        if (!name.endsWith("/")) files[name] = await inflateZipEntry(compressed, method);
+        ptr += 46 + nameLen + extraLen + commentLen;
+      }
+      return files;
+    }
+
+    async function inflateZipEntry(buffer, method) {
+      if (method === 0) return new Uint8Array(buffer);
+      if (method !== 8) throw new Error("xlsx中存在不支持的压缩方式：" + method);
+      if (!("DecompressionStream" in window)) {
+        throw new Error("当前浏览器不支持离线解压xlsx，请使用最新版Chrome或Edge");
+      }
+      const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    function parseXml(xml) {
+      return new DOMParser().parseFromString(xml, "application/xml");
+    }
+
+    function parseSharedStrings(xml) {
+      if (!xml) return [];
+      const doc = parseXml(xml);
+      return [...doc.getElementsByTagName("si")].map(si =>
+        [...si.getElementsByTagName("t")].map(t => t.textContent || "").join("")
+      );
+    }
+
+    function parseWorkbookSheets(workbookXml, relsXml) {
+      const wb = parseXml(workbookXml);
+      const rels = parseXml(relsXml);
+      const relMap = {};
+      [...rels.getElementsByTagName("Relationship")].forEach(rel => {
+        relMap[rel.getAttribute("Id")] = "xl/" + rel.getAttribute("Target").replace(/^\/?xl\//, "");
+      });
+      return [...wb.getElementsByTagName("sheet")].map(sheet => {
+        const rid = sheet.getAttribute("r:id") || sheet.getAttribute("id");
+        return { name: sheet.getAttribute("name"), path: relMap[rid] };
+      }).filter(s => s.path);
+    }
+
+    function colToIndex(ref) {
+      const letters = String(ref || "").match(/[A-Z]+/i)?.[0] || "A";
+      let n = 0;
+      for (const ch of letters.toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64;
+      return n - 1;
+    }
+
+    function parseSheetRows(xml, sharedStrings) {
+      if (!xml) return [];
+      const doc = parseXml(xml);
+      const rows = [];
+      [...doc.getElementsByTagName("row")].forEach(rowNode => {
+        const rowIndex = Number(rowNode.getAttribute("r") || rows.length + 1) - 1;
+        const row = rows[rowIndex] || [];
+        [...rowNode.getElementsByTagName("c")].forEach(cell => {
+          const idx = colToIndex(cell.getAttribute("r"));
+          const type = cell.getAttribute("t");
+          let value = "";
+          if (type === "inlineStr") {
+            value = [...cell.getElementsByTagName("t")].map(t => t.textContent || "").join("");
+          } else {
+            const v = cell.getElementsByTagName("v")[0]?.textContent || "";
+            value = type === "s" ? (sharedStrings[Number(v)] || "") : v;
+          }
+          row[idx] = value;
+        });
+        rows[rowIndex] = row;
+      });
+      return rows.map(row => row || []);
+    }
+
+    function findSheet(workbook, preferredName) {
+      return workbook.sheets.find(s => s.name === preferredName)
+        || workbook.sheets.find(s => normalize(s.name).includes(normalize(preferredName)))
+        || workbook.sheets.find(s => s.rows.some(row => row.some(cell => normalize(cell).includes("op10"))))
+        || workbook.sheets[0];
+    }
+
+    function findSheetByName(workbook, name) {
+      return workbook.sheets.find(s => s.name === name)
+        || workbook.sheets.find(s => normalize(s.name).includes(normalize(name)));
+    }
+
+    function importFlow(workbook) {
+      const sheet = findSheet(workbook, "CAT 7.1TTA过程流程图");
+      const ops = [];
+      for (let r = 8; r < sheet.rows.length; r++) {
+        const row = sheet.rows[r] || [];
+        const code = String(row[0] || "").trim();
+        if (!/^OP\s*\d+/i.test(code)) continue;
+        const desc = String(row[5] || row[6] || "").trim();
+        ops.push({
+          id: code.replace(/\s+/g, "").toUpperCase(),
+          code,
+          type: row[1] ? "制造" : row[2] ? "移动" : row[3] ? "库存" : row[4] ? "检验" : "",
+          description: desc,
+          actionPlan: String(row[7] || row[8] || "").trim(),
+          productCharacteristic: String(row[10] || row[11] || "").trim(),
+          processCharacteristic: String(row[13] || "").trim()
+        });
+      }
+      state.flowOps = ops;
+      state.selectedOp = state.selectedOp || ops[0]?.id || "";
+    }
+
+    function importFmea(workbook) {
+      const sheet = findSheet(workbook, "CAT 7.1TTA");
+      state.fmeaSheetName = sheet.name || "CAT 7.1TTA";
+      state.fmeaSheetPath = sheet.path || "";
+      deriveExportMeta(workbook);
+      const rows = [];
+      let currentProcess = "";
+      let currentOp = "";
+      for (let r = 9; r < sheet.rows.length; r++) {
+        const source = sheet.rows[r] || [];
+        const hasCore = [1,2,3,4,7,9,10,12].some(i => String(source[i] || "").trim());
+        if (!hasCore) continue;
+        const process = String(source[1] || "").trim();
+        if (process) {
+          currentProcess = process;
+          currentOp = extractOpCode(process) || currentOp;
+        }
+        const row = {
+          id: crypto.randomUUID(),
+          opId: currentOp,
+          processFunction: currentProcess,
+          requirement: String(source[2] || "").trim(),
+          failureMode: String(source[3] || "").trim(),
+          effect: String(source[4] || "").trim(),
+          severity: String(source[5] || "").trim(),
+          classify: String(source[6] || "").trim(),
+          cause: String(source[7] || "").trim(),
+          occurrence: String(source[8] || "").trim(),
+          prevention: String(source[9] || "").trim(),
+          detectionControl: String(source[10] || "").trim(),
+          detection: String(source[11] || "").trim(),
+          rpn: String(source[12] || "").trim(),
+          recommendedAction: String(source[13] || "").trim(),
+          responsibility: String(source[14] || "").trim(),
+          actionTaken: String(source[15] || "").trim(),
+          resultS: String(source[16] || "").trim(),
+          resultO: String(source[17] || "").trim(),
+          resultD: String(source[18] || "").trim(),
+          resultRpn: String(source[19] || "").trim(),
+          sourceIssue: ""
+        };
+        if (!row.rpn) row.rpn = calcRpn(row.severity, row.occurrence, row.detection);
+        if (!isFooterFmeaRow(row)) rows.push(row);
+      }
+      state.fmeaRows = rows;
+    }
+
+    function isFooterFmeaRow(row) {
+      const text = normalize([
+        row?.processFunction,
+        row?.requirement,
+        row?.failureMode,
+        row?.effect
+      ].filter(Boolean).join(" "));
+      return /模板保存部门|评审工艺|评审质量|评审生产|批准工艺|批准质量|工艺评审|质量评审|生产评审|工艺批准|质量批准/.test(text);
+    }
+
+    function deriveExportMeta(workbook) {
+      const changeSheet = findSheetByName(workbook, "更改记录");
+      const directorySheet = findSheetByName(workbook, "一览表目录");
+      state.changeRecordSheetPath = changeSheet?.path || "";
+      state.directorySheetPath = directorySheet?.path || "";
+
+      const meta = {
+        ...state.exportMeta,
+        date: today(),
+        description: state.exportMeta.description || "更新PFMEA问题总结及失效分析 / Update PFMEA issue summary and failure analysis",
+        reason: state.exportMeta.reason || "根据问题总结更新PFMEA / Update PFMEA based on issue summary"
+      };
+
+      if (changeSheet) {
+        let latestRowNumber = 2;
+        let latestRow = [];
+        for (let i = 2; i < changeSheet.rows.length; i++) {
+          const row = changeSheet.rows[i] || [];
+          if ([1, 2, 3, 4, 5].some(idx => String(row[idx] || "").trim())) {
+            latestRowNumber = i + 1;
+            latestRow = row;
+          }
+        }
+        meta.changeDocNo = String(latestRow[1] || meta.changeDocNo || "").trim();
+        meta.version = incrementVersion(latestRow[2] || meta.version);
+        meta.changeRecordNextRow = latestRowNumber + 1;
+      }
+
+      if (directorySheet) {
+        let latestDataRow = [];
+        let latestRowNumber = 5;
+        let firstEmptyRow = 0;
+        for (let i = 5; i < directorySheet.rows.length; i++) {
+          const row = directorySheet.rows[i] || [];
+          const hasData = [1, 2, 3, 8].some(idx => String(row[idx] || "").trim());
+          if (hasData && String(row[1] || row[2] || row[3] || "").trim()) {
+            latestDataRow = row;
+            latestRowNumber = i + 1;
+          }
+          if (!firstEmptyRow && !String(row[1] || row[2] || row[3] || row[8] || "").trim()) firstEmptyRow = i + 1;
+        }
+        meta.directoryNextRow = firstEmptyRow || latestRowNumber + 1;
+        meta.directorySeq = String((directorySheet.rows[meta.directoryNextRow - 1] || [])[0] || Number(latestDataRow[0] || 0) + 1 || "").trim();
+        meta.directoryName = String(latestDataRow[1] || meta.directoryName || "CAT C7.1TTA").trim();
+        meta.directoryDocNo = String(latestDataRow[2] || meta.directoryDocNo || "").trim();
+        meta.directoryRemark = String(latestDataRow[8] || meta.directoryRemark || "A/1").trim();
+      }
+
+      state.exportMeta = meta;
+    }
+
+    function importRules(workbook) {
+      const sheet = findSheet(workbook, "PFMEA Rating Table");
+      const rows = sheet.rows;
+      const severity = [], occurrence = [], detection = [];
+      for (let r = 3; r < rows.length; r++) {
+        const row = rows[r] || [];
+        if (row[2]) severity.push({ rank: row[2], title: row[0] || row[4] || "", criteria: [row[1], row[5]].filter(Boolean).join(" / ") });
+        if (row[9]) occurrence.push({ rank: row[9], title: row[7] || "", criteria: row[8] || "" });
+        if (row[13]) detection.push({ rank: row[13], title: row[11] || row[14] || "", criteria: row[12] || "" });
+      }
+      state.ratings = { severity, occurrence, detection };
+    }
+
+    function buildIssueText(issue) {
+      return [
+        issue.description,
+        issue.location,
+        issue.requirement,
+        issue.effect,
+        issue.cause,
+        issue.action,
+        issue.detectionControl,
+        issue.recommendedAction
+      ].filter(Boolean).join(" ");
+    }
+
+    function formatProcessFunction(op) {
+      if (!op) return "";
+      const description = String(op.description || "")
+        .replace(/\s*\/\s*/g, "\n")
+        .replace(/\n{2,}/g, "\n")
+        .trim();
+      return `${op.code}.${description}`;
+    }
+
+    function analyzeIssue(issue) {
+      const text = buildIssueText(issue);
+      const norm = normalize(text);
+      const tokens = tokenize(text);
+      const directOp = extractOpCode(text);
+      const opScores = state.flowOps.map(op => {
+        let score = 0;
+        const evidence = [];
+        if (directOp && sameOpCode(op.id, directOp)) {
+          score += 120;
+          evidence.push("命中OP编号：" + directOp);
+        }
+        const opNorm = normalize(op.code + " " + op.description);
+        for (const token of tokens) {
+          if (opNorm.includes(normalize(token))) score += token.length >= 3 ? 8 : 3;
+        }
+        if (score > 0) evidence.push("命中工序描述关键词");
+        return { op, score, evidence };
+      }).sort((a, b) => b.score - a.score);
+
+      let bestOp = opScores[0]?.score > 0 ? opScores[0] : null;
+      let candidateRows = state.fmeaRows;
+      if (bestOp) candidateRows = candidateRows.filter(row => sameOpCode(row.opId, bestOp.op.code) || sameOpCode(row.processFunction, bestOp.op.code));
+      const rowScores = candidateRows.map(row => {
+        const hay = normalize([row.processFunction, row.requirement, row.failureMode, row.effect, row.cause, row.prevention, row.detectionControl].join(" "));
+        let score = 0;
+        const hits = [];
+        for (const token of tokens) {
+          const n = normalize(token);
+          if (n && hay.includes(n)) {
+            score += token.length >= 3 ? 7 : 2;
+            if (hits.length < 8) hits.push(token);
+          }
+        }
+        if (directOp && sameOpCode(row.opId, directOp)) score += 80;
+        return { row, score, hits };
+      }).sort((a, b) => b.score - a.score);
+
+      const bestRow = rowScores[0]?.score > 0 ? rowScores[0] : null;
+      if (!bestOp && bestRow?.row?.opId) {
+        const op = state.flowOps.find(item => sameOpCode(item.id, bestRow.row.opId));
+        if (op) bestOp = { op, score: 60, evidence: ["由相似FMEA条目反推工序"] };
+      }
+
+      const confidenceScore = (bestOp?.score || 0) + (bestRow?.score || 0);
+      const confidence = confidenceScore >= 120 ? "高" : confidenceScore >= 45 ? "中" : confidenceScore > 0 ? "低" : "未匹配";
+      const matched = confidenceScore >= 20 && !!bestOp;
+      const inherited = bestRow?.row || {};
+      const autoScore = autoScoreIssue(issue, inherited);
+      const proposed = {
+        id: crypto.randomUUID(),
+        opId: bestOp?.op?.id || "",
+        processFunction: bestOp?.op ? formatProcessFunction(bestOp.op) : "",
+        requirement: issue.requirement || inherited.requirement || "",
+        failureMode: issue.description,
+        effect: issue.effect || inherited.effect || "",
+        severity: autoScore.severity.value,
+        classify: inherited.classify || "",
+        cause: issue.cause || inherited.cause || "",
+        occurrence: autoScore.occurrence.value,
+        prevention: issue.action || inherited.prevention || "",
+        detectionControl: issue.detectionControl || inherited.detectionControl || "",
+        detection: autoScore.detection.value,
+        rpn: "",
+        recommendedAction: issue.recommendedAction || inherited.recommendedAction || "",
+        responsibility: [issue.owner, issue.date].filter(Boolean).join(" / "),
+        actionTaken: "",
+        resultS: "",
+        resultO: "",
+        resultD: "",
+        resultRpn: "",
+        sourceIssue: issue.description
+      };
+      proposed.rpn = calcRpn(proposed.severity, proposed.occurrence, proposed.detection);
+      return {
+        id: crypto.randomUUID(),
+        issueId: issue.id,
+        status: matched ? "pending" : "unmatched",
+        confidence,
+        confidenceScore,
+        opId: proposed.opId,
+        matchedRowId: bestRow?.row?.id || "",
+        evidence: [
+          ...(bestOp?.evidence || []),
+          ...(bestRow?.hits?.length ? ["相似FMEA关键词：" + bestRow.hits.join("、")] : []),
+          `S=${autoScore.severity.value}（${autoScore.severity.reason}）`,
+          `O=${autoScore.occurrence.value}（${autoScore.occurrence.reason}）`,
+          `D=${autoScore.detection.value}（${autoScore.detection.reason}）`
+        ],
+        proposed
+      };
+    }
+
+    function reanalyzeAll() {
+      const completed = new Map(state.suggestions.filter(s => s.status === "done").map(s => [s.issueId, s]));
+      state.suggestions = state.issues.map(issue => completed.get(issue.id) || analyzeIssue(issue));
+      saveState();
+    }
+
+    function syncIssueToHistory(issue) {
+      state.historyIssues = state.historyIssues || [];
+      if (state.historyIssues.some(item => item.sourceIssueId === issue.id)) return;
+      const opCode = extractOpCode(issue.location || issue.description) || "";
+      state.historyIssues.unshift({
+        id: crypto.randomUUID(),
+        source: "问题总结专区",
+        sourceIssueId: issue.id,
+        description: issue.description,
+        opHint: issue.location || opCode,
+        requirement: issue.requirement || "",
+        effect: issue.effect || "",
+        cause: issue.cause || "",
+        date: issue.date || today(),
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    function readIssueForm() {
+      return {
+        description: document.getElementById("issueDesc").value.trim(),
+        location: document.getElementById("issueLocation").value.trim(),
+        requirement: document.getElementById("issueRequirement").value.trim(),
+        effect: document.getElementById("issueEffect").value.trim(),
+        severity: document.getElementById("issueSeverity").value.trim(),
+        cause: document.getElementById("issueCause").value.trim(),
+        occurrence: document.getElementById("issueOccurrence").value.trim(),
+        action: document.getElementById("issueAction").value.trim(),
+        detectionControl: document.getElementById("issueDetectionControl").value.trim(),
+        detection: document.getElementById("issueDetection").value.trim(),
+        recommendedAction: document.getElementById("issueRecommendedAction").value.trim(),
+        owner: document.getElementById("issueOwner").value.trim(),
+        date: document.getElementById("issueDate").value || today(),
+        scoreReasons: {
+          severity: readScoreReason("issueSeverity"),
+          occurrence: readScoreReason("issueOccurrence"),
+          detection: readScoreReason("issueDetection")
+        }
+      };
+    }
+
+    function readScoreReason(id) {
+      const el = document.getElementById(id);
+      if (!el?.dataset?.autoValue || el.dataset.autoValue !== el.value) return null;
+      return { value: el.dataset.autoValue, reason: el.dataset.autoReason || "规则文件自动分析" };
+    }
+
+    function setAutoScoreInput(id, score) {
+      const el = document.getElementById(id);
+      if (!el || !score.value) return;
+      el.value = score.value;
+      el.dataset.autoValue = score.value;
+      el.dataset.autoReason = score.reason;
+    }
+
+    function autoScoreCurrentForm() {
+      const issue = readIssueForm();
+      if (!issue.description && !issue.effect && !issue.cause && !issue.detectionControl && !issue.action) {
+        showToast("请先填写潜在失效模式、后果、原因或控制措施");
+        return;
+      }
+      const score = autoScoreIssue(issue, {});
+      setAutoScoreInput("issueSeverity", score.severity);
+      setAutoScoreInput("issueOccurrence", score.occurrence);
+      setAutoScoreInput("issueDetection", score.detection);
+      showToast([
+        `S=${score.severity.value || "待确认"}：${score.severity.reason}`,
+        `O=${score.occurrence.value || "待确认"}：${score.occurrence.reason}`,
+        `D=${score.detection.value || "待确认"}：${score.detection.reason}`
+      ].join("；"));
+    }
+
+    function addIssue() {
+      const form = readIssueForm();
+      const description = form.description;
+      if (!description) {
+        showToast("请先填写潜在失效模式");
+        return;
+      }
+      const issue = {
+        id: crypto.randomUUID(),
+        ...form,
+        createdAt: new Date().toISOString()
+      };
+      state.issues.unshift(issue);
+      syncIssueToHistory(issue);
+      state.suggestions.unshift(analyzeIssue(issue));
+      [
+        "issueDesc",
+        "issueLocation",
+        "issueRequirement",
+        "issueEffect",
+        "issueSeverity",
+        "issueCause",
+        "issueOccurrence",
+        "issueAction",
+        "issueDetectionControl",
+        "issueDetection",
+        "issueRecommendedAction",
+        "issueOwner"
+      ].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("issueDate").value = today();
+      saveState();
+      showToast("已生成待确认建议");
+    }
+
+    function confirmSuggestion(id, mode) {
+      const suggestion = state.suggestions.find(s => s.id === id);
+      if (!suggestion || suggestion.status === "done") return;
+      if (mode === "merge" && suggestion.matchedRowId) {
+        const row = state.fmeaRows.find(item => item.id === suggestion.matchedRowId);
+        if (row) {
+          row.sourceIssue = [row.sourceIssue, suggestion.proposed.sourceIssue].filter(Boolean).join("\n");
+          if (suggestion.proposed.recommendedAction && !row.recommendedAction.includes(suggestion.proposed.recommendedAction)) {
+            row.recommendedAction = [row.recommendedAction, suggestion.proposed.recommendedAction].filter(Boolean).join("\n");
+          }
+        }
+      } else {
+        const insertAfter = suggestion.matchedRowId ? state.fmeaRows.findIndex(row => row.id === suggestion.matchedRowId) : -1;
+        const newRow = { ...suggestion.proposed, id: crypto.randomUUID() };
+        if (insertAfter >= 0) state.fmeaRows.splice(insertAfter + 1, 0, newRow);
+        else state.fmeaRows.push(newRow);
+      }
+      suggestion.status = "done";
+      saveState();
+      showToast(mode === "merge" ? "已合并到相似FMEA条目" : "已新增FMEA条目");
+    }
+
+    function assignSuggestion(id, opId) {
+      const suggestion = state.suggestions.find(s => s.id === id);
+      const op = state.flowOps.find(item => item.id === opId);
+      if (!suggestion || !op) return;
+      suggestion.status = "pending";
+      suggestion.opId = op.id;
+      suggestion.confidence = "人工指定";
+      suggestion.evidence = ["人工指定工序"];
+      suggestion.proposed.opId = op.id;
+      suggestion.proposed.processFunction = formatProcessFunction(op);
+      saveState();
+    }
+
+    function deleteIssue(issueId) {
+      state.issues = state.issues.filter(issue => issue.id !== issueId);
+      state.suggestions = state.suggestions.filter(s => s.issueId !== issueId);
+      saveState();
+    }
+
+    function addHistoryIssue() {
+      const description = document.getElementById("historyDesc").value.trim();
+      if (!description) {
+        showToast("请先输入历史问题");
+        return;
+      }
+      state.historyIssues = state.historyIssues || [];
+      state.historyIssues.unshift({
+        id: crypto.randomUUID(),
+        source: "手动录入",
+        sourceIssueId: "",
+        description,
+        opHint: document.getElementById("historyOp").value.trim(),
+        requirement: "",
+        effect: "",
+        cause: "",
+        date: today(),
+        createdAt: new Date().toISOString()
+      });
+      document.getElementById("historyDesc").value = "";
+      document.getElementById("historyOp").value = "";
+      saveState();
+      showToast("已加入历史问题总结");
+    }
+
+    function deleteHistoryIssue(id) {
+      state.historyIssues = (state.historyIssues || []).filter(item => item.id !== id);
+      saveState();
+    }
+
+    function exportCsv() {
+      const headers = FMEA_COLUMNS.map(([, title]) => title);
+      const lines = [headers.map(csvEscape).join(",")];
+      for (const row of state.fmeaRows) {
+        lines.push(FMEA_COLUMNS.map(([key]) => csvEscape(row[key] || "")).join(","));
+      }
+      downloadText("PFMEA导出.csv", "\ufeff" + lines.join("\n"), "text/csv;charset=utf-8");
+    }
+
+    function exportHistoryCsv() {
+      const headers = ["来源", "日期", "工序/线索", "历史问题", "要求", "后果", "原因"];
+      const lines = [headers.map(csvEscape).join(",")];
+      for (const item of state.historyIssues || []) {
+        lines.push([
+          item.source,
+          item.date,
+          item.opHint,
+          item.description,
+          item.requirement,
+          item.effect,
+          item.cause
+        ].map(csvEscape).join(","));
+      }
+      downloadText("历史问题总结.csv", "\ufeff" + lines.join("\n"), "text/csv;charset=utf-8");
+    }
+
+    async function exportXlsx() {
+      if (!state.fmeaRows.length) {
+        showToast("请先导入FMEA文件");
+        return;
+      }
+      if (!state.fmeaTemplateBase64) {
+        showToast("请重新导入原始FMEA文件后再导出Excel");
+        return;
+      }
+      try {
+        syncExportMetaFromForm();
+        const buffer = base64ToArrayBuffer(state.fmeaTemplateBase64);
+        await ensureExportTemplateMetadata(buffer);
+        const zip = await readZip(buffer);
+        const sheetXmlBytes = zip[state.fmeaSheetPath];
+        if (!sheetXmlBytes) throw new Error("未找到原始FMEA工作表：" + state.fmeaSheetPath);
+        const sheetXml = new TextDecoder().decode(sheetXmlBytes);
+        zip[state.fmeaSheetPath] = new TextEncoder().encode(buildFmeaSheetXml(sheetXml));
+        if (state.changeRecordSheetPath && zip[state.changeRecordSheetPath]) {
+          const xml = new TextDecoder().decode(zip[state.changeRecordSheetPath]);
+          zip[state.changeRecordSheetPath] = new TextEncoder().encode(buildChangeRecordSheetXml(xml));
+        }
+        if (state.directorySheetPath && zip[state.directorySheetPath]) {
+          const xml = new TextDecoder().decode(zip[state.directorySheetPath]);
+          zip[state.directorySheetPath] = new TextEncoder().encode(buildDirectorySheetXml(xml));
+        }
+        const out = writeZipStore(zip);
+        downloadBlob("PFMEA导出.xlsx", new Blob([out], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }));
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "Excel导出失败");
+      }
+    }
+
+    async function ensureExportTemplateMetadata(buffer) {
+      if (state.fmeaSheetPath && state.changeRecordSheetPath && state.directorySheetPath) return;
+      const typedMeta = { ...(state.exportMeta || {}) };
+      const workbook = await parseXlsx(buffer);
+      const fmeaSheet = findSheet(workbook, "CAT 7.1TTA");
+      state.fmeaSheetName = fmeaSheet?.name || state.fmeaSheetName || "CAT 7.1TTA";
+      state.fmeaSheetPath = fmeaSheet?.path || state.fmeaSheetPath || "";
+      deriveExportMeta(workbook);
+      state.exportMeta = {
+        ...state.exportMeta,
+        version: typedMeta.version || state.exportMeta.version,
+        date: typedMeta.date || state.exportMeta.date,
+        description: typedMeta.description || state.exportMeta.description,
+        reason: typedMeta.reason || state.exportMeta.reason
+      };
+      renderExportMeta();
+      persistStateOnly();
+    }
+
+    function buildFmeaSheetXml(originalXml) {
+      const doc = parseXml(originalXml);
+      const ns = doc.documentElement.namespaceURI || "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+      if (state.exportMeta.version) setSheetCellValue(doc, ns, "P3", state.exportMeta.version, true);
+      if (state.exportMeta.date) setSheetCellValue(doc, ns, "Q6", state.exportMeta.date, true);
+      const sheetData = doc.getElementsByTagName("sheetData")[0];
+      if (!sheetData) throw new Error("原始FMEA工作表缺少sheetData");
+
+      const originalRows = [...sheetData.getElementsByTagName("row")];
+      const headerRows = originalRows.filter(row => Number(row.getAttribute("r") || 0) <= 9).map(row => row.cloneNode(true));
+      const rowStyleSource = originalRows.find(row => Number(row.getAttribute("r") || 0) >= 10) || originalRows[originalRows.length - 1];
+      const rowStyle = copyAttrs(rowStyleSource, ["ht", "customHeight", "s", "customFormat", "spans"]);
+      const cellStyles = collectCellStyles(originalRows);
+
+      while (sheetData.firstChild) sheetData.removeChild(sheetData.firstChild);
+      for (const row of headerRows) sheetData.appendChild(row);
+
+      const excelColumns = [
+        ["A", null],
+        ["B", "processFunction"],
+        ["C", "requirement"],
+        ["D", "failureMode"],
+        ["E", "effect"],
+        ["F", "severity"],
+        ["G", "classify"],
+        ["H", "cause"],
+        ["I", "occurrence"],
+        ["J", "prevention"],
+        ["K", "detectionControl"],
+        ["L", "detection"],
+        ["M", "rpn"],
+        ["N", "recommendedAction"],
+        ["O", "responsibility"],
+        ["P", "actionTaken"],
+        ["Q", "resultS"],
+        ["R", "resultO"],
+        ["S", "resultD"],
+        ["T", "resultRpn"],
+        ["U", null]
+      ];
+
+      const exportRows = state.fmeaRows.filter(row => !isFooterFmeaRow(row));
+      exportRows.forEach((dataRow, index) => {
+        const rowNumber = index + 10;
+        const rowNode = doc.createElementNS(ns, "row");
+        rowNode.setAttribute("r", String(rowNumber));
+        rowNode.setAttribute("spans", rowStyle.spans || "1:21");
+        for (const [name, value] of Object.entries(rowStyle)) {
+          if (name !== "spans") rowNode.setAttribute(name, value);
+        }
+        for (const [col, key] of excelColumns) {
+          const value = key ? String(dataRow[key] ?? "") : "";
+          rowNode.appendChild(makeCell(doc, ns, `${col}${rowNumber}`, value, cellStyles[col]));
+        }
+        sheetData.appendChild(rowNode);
+      });
+      appendFmeaFooterRows(doc, ns, exportRows.length + 10, rowStyleSource);
+
+      const dimension = doc.getElementsByTagName("dimension")[0];
+      if (dimension) dimension.setAttribute("ref", `A1:U${Math.max(12, exportRows.length + 12)}`);
+      trimDataMerges(doc);
+      addFmeaFooterMerges(doc, ns, exportRows.length + 10);
+      return new XMLSerializer().serializeToString(doc);
+    }
+
+    function appendFmeaFooterRows(doc, ns, startRow, styleSource) {
+      const sheetData = doc.getElementsByTagName("sheetData")[0];
+      const baseStyle = copyAttrs(styleSource, ["ht", "customHeight", "s", "customFormat", "spans"]);
+      const styleMap = collectStylesByColumnFromRow(styleSource);
+      const rows = [
+        {
+          r: startRow,
+          height: { ht: "36", customHeight: "1", spans: "1:21" },
+          cells: [["B", "模板保存部门：质量部"]]
+        },
+        {
+          r: startRow + 1,
+          height: { ht: "48", customHeight: "1", spans: "1:21" },
+          cells: [["B", "工艺评审："], ["H", "质量评审："], ["N", "生产评审："]]
+        },
+        {
+          r: startRow + 2,
+          height: { ht: "48", customHeight: "1", spans: "1:21" },
+          cells: [["B", "工艺批准："], ["K", "质量批准："]]
+        }
+      ];
+      for (const item of rows) {
+        const row = doc.createElementNS(ns, "row");
+        row.setAttribute("r", String(item.r));
+        for (const [name, value] of Object.entries({ ...baseStyle, ...item.height })) row.setAttribute(name, value);
+        for (const [col, value] of item.cells) {
+          row.appendChild(makeCell(doc, ns, `${col}${item.r}`, value, styleMap[col] || styleMap.B || {}, true));
+        }
+        sheetData.appendChild(row);
+      }
+    }
+
+    function addFmeaFooterMerges(doc, ns, startRow) {
+      const worksheet = doc.documentElement;
+      let mergeCells = doc.getElementsByTagName("mergeCells")[0];
+      if (!mergeCells) {
+        mergeCells = doc.createElementNS(ns, "mergeCells");
+        const pageMargins = doc.getElementsByTagName("pageMargins")[0];
+        if (pageMargins) worksheet.insertBefore(mergeCells, pageMargins);
+        else worksheet.appendChild(mergeCells);
+      }
+      const ranges = [
+        `B${startRow}:T${startRow}`,
+        `B${startRow + 1}:G${startRow + 1}`,
+        `H${startRow + 1}:M${startRow + 1}`,
+        `N${startRow + 1}:T${startRow + 1}`,
+        `B${startRow + 2}:J${startRow + 2}`,
+        `K${startRow + 2}:T${startRow + 2}`
+      ];
+      for (const ref of ranges) {
+        const node = doc.createElementNS(ns, "mergeCell");
+        node.setAttribute("ref", ref);
+        mergeCells.appendChild(node);
+      }
+      mergeCells.setAttribute("count", String(mergeCells.getElementsByTagName("mergeCell").length));
+    }
+
+    function buildChangeRecordSheetXml(originalXml) {
+      const doc = parseXml(originalXml);
+      const ns = doc.documentElement.namespaceURI || "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+      const rowNumber = state.exportMeta.changeRecordNextRow || findNextSheetRow(doc, 3, ["B", "C", "D", "E", "F"]);
+      const styleRow = findNearestRow(doc, rowNumber - 1) || findNearestRow(doc, 3);
+      const rowStyle = copyAttrs(styleRow, ["ht", "customHeight", "s", "customFormat", "spans"]);
+      const styles = collectStylesByColumnFromRow(styleRow);
+      const row = createOrReplaceRow(doc, ns, rowNumber, rowStyle);
+      setRowCell(doc, ns, row, `B${rowNumber}`, state.exportMeta.changeDocNo || "", styles.B, true);
+      setRowCell(doc, ns, row, `C${rowNumber}`, state.exportMeta.version || "", styles.C, true);
+      setRowCell(doc, ns, row, `D${rowNumber}`, state.exportMeta.description || "", styles.D, true);
+      setRowCell(doc, ns, row, `E${rowNumber}`, state.exportMeta.date || today(), styles.E, true);
+      setRowCell(doc, ns, row, `F${rowNumber}`, state.exportMeta.reason || "", styles.F, true);
+      updateDimension(doc, `A1:F${Math.max(rowNumber, 32)}`);
+      return new XMLSerializer().serializeToString(doc);
+    }
+
+    function buildDirectorySheetXml(originalXml) {
+      const doc = parseXml(originalXml);
+      const ns = doc.documentElement.namespaceURI || "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+      const rowNumber = state.exportMeta.directoryNextRow || findNextSheetRow(doc, 6, ["B", "C", "D", "I"]);
+      const styleRow = findNearestRow(doc, rowNumber - 1) || findNearestRow(doc, 6);
+      const rowStyle = copyAttrs(styleRow, ["ht", "customHeight", "s", "customFormat", "spans"]);
+      const styles = collectStylesByColumnFromRow(styleRow);
+      const row = createOrReplaceRow(doc, ns, rowNumber, rowStyle);
+      setRowCell(doc, ns, row, `A${rowNumber}`, state.exportMeta.directorySeq || String(rowNumber - 5), styles.A, false);
+      setRowCell(doc, ns, row, `B${rowNumber}`, state.exportMeta.directoryName || "CAT C7.1TTA", styles.B, true);
+      setRowCell(doc, ns, row, `C${rowNumber}`, state.exportMeta.directoryDocNo || "", styles.C, true);
+      setRowCell(doc, ns, row, `D${rowNumber}`, state.exportMeta.date || today(), styles.D, true);
+      setRowCell(doc, ns, row, `I${rowNumber}`, state.exportMeta.directoryRemark || "A/1", styles.I, true);
+      updateDimension(doc, `A1:I${Math.max(rowNumber, 21)}`);
+      return new XMLSerializer().serializeToString(doc);
+    }
+
+    function syncExportMetaFromForm() {
+      state.exportMeta.version = document.getElementById("exportVersion").value.trim() || state.exportMeta.version || "1.0";
+      state.exportMeta.date = document.getElementById("exportDate").value || state.exportMeta.date || today();
+      state.exportMeta.description = document.getElementById("exportDescription").value.trim() || "更新PFMEA问题总结及失效分析 / Update PFMEA issue summary and failure analysis";
+      state.exportMeta.reason = document.getElementById("exportReason").value.trim() || "根据问题总结更新PFMEA / Update PFMEA based on issue summary";
+      persistStateOnly();
+    }
+
+    function renderExportMeta() {
+      state.exportMeta = {
+        version: "",
+        date: today(),
+        description: "更新PFMEA问题总结及失效分析 / Update PFMEA issue summary and failure analysis",
+        reason: "根据问题总结更新PFMEA / Update PFMEA based on issue summary",
+        changeDocNo: "",
+        directoryDocNo: "",
+        directoryName: "CAT C7.1TTA",
+        directoryRemark: "A/1",
+        changeRecordNextRow: 0,
+        directoryNextRow: 0,
+        directorySeq: "",
+        ...(state.exportMeta || {})
+      };
+      setInputValue("exportVersion", state.exportMeta.version);
+      setInputValue("exportDate", state.exportMeta.date || today());
+      setInputValue("exportDescription", state.exportMeta.description);
+      setInputValue("exportReason", state.exportMeta.reason);
+    }
+
+    function setInputValue(id, value) {
+      const el = document.getElementById(id);
+      if (!el || document.activeElement === el) return;
+      el.value = value || "";
+    }
+
+    function collectCellStyles(rows) {
+      const styles = {};
+      for (const row of rows) {
+        const rowNumber = Number(row.getAttribute("r") || 0);
+        if (rowNumber < 10) continue;
+        for (const cell of row.getElementsByTagName("c")) {
+          const ref = cell.getAttribute("r") || "";
+          const col = ref.replace(/\d+/g, "");
+          if (!styles[col]) styles[col] = copyAttrs(cell, ["s"]);
+        }
+      }
+      return styles;
+    }
+
+    function copyAttrs(node, names) {
+      const attrs = {};
+      if (!node) return attrs;
+      for (const name of names) {
+        const value = node.getAttribute(name);
+        if (value != null) attrs[name] = value;
+      }
+      return attrs;
+    }
+
+    function makeCell(doc, ns, ref, value, style, forceText = false) {
+      const cell = doc.createElementNS(ns, "c");
+      cell.setAttribute("r", ref);
+      if (style?.s) cell.setAttribute("s", style.s);
+      if (value === "") return cell;
+      if (!forceText && /^-?\d+(\.\d+)?$/.test(value)) {
+        const v = doc.createElementNS(ns, "v");
+        v.textContent = value;
+        cell.appendChild(v);
+        return cell;
+      }
+      cell.setAttribute("t", "inlineStr");
+      const inline = doc.createElementNS(ns, "is");
+      const text = doc.createElementNS(ns, "t");
+      if (/^\s|\s$|\n/.test(value)) text.setAttribute("xml:space", "preserve");
+      text.textContent = value;
+      inline.appendChild(text);
+      cell.appendChild(inline);
+      return cell;
+    }
+
+    function cellColumn(ref) {
+      return String(ref || "").replace(/\d+/g, "");
+    }
+
+    function findNearestRow(doc, rowNumber) {
+      let best = null;
+      let bestRow = 0;
+      for (const row of doc.getElementsByTagName("row")) {
+        const n = Number(row.getAttribute("r") || 0);
+        if (n <= rowNumber && n >= bestRow) {
+          best = row;
+          bestRow = n;
+        }
+      }
+      return best;
+    }
+
+    function collectStylesByColumnFromRow(row) {
+      const styles = {};
+      if (!row) return styles;
+      for (const cell of row.getElementsByTagName("c")) {
+        styles[cellColumn(cell.getAttribute("r"))] = copyAttrs(cell, ["s"]);
+      }
+      return styles;
+    }
+
+    function findNextSheetRow(doc, startRow, columns) {
+      const rows = [...doc.getElementsByTagName("row")];
+      let last = startRow - 1;
+      for (const row of rows) {
+        const rowNumber = Number(row.getAttribute("r") || 0);
+        if (rowNumber < startRow) continue;
+        const hasCell = [...row.getElementsByTagName("c")].some(cell => columns.includes(cellColumn(cell.getAttribute("r"))) && cell.textContent.trim());
+        if (hasCell) last = Math.max(last, rowNumber);
+      }
+      return last + 1;
+    }
+
+    function createOrReplaceRow(doc, ns, rowNumber, rowStyle) {
+      const sheetData = doc.getElementsByTagName("sheetData")[0];
+      for (const row of [...sheetData.getElementsByTagName("row")]) {
+        if (Number(row.getAttribute("r") || 0) === rowNumber) row.remove();
+      }
+      const row = doc.createElementNS(ns, "row");
+      row.setAttribute("r", String(rowNumber));
+      for (const [name, value] of Object.entries(rowStyle || {})) row.setAttribute(name, value);
+      const next = [...sheetData.getElementsByTagName("row")].find(item => Number(item.getAttribute("r") || 0) > rowNumber);
+      if (next) sheetData.insertBefore(row, next);
+      else sheetData.appendChild(row);
+      return row;
+    }
+
+    function setRowCell(doc, ns, row, ref, value, style, forceText = false) {
+      const cell = makeCell(doc, ns, ref, String(value ?? ""), style, forceText);
+      row.appendChild(cell);
+      return cell;
+    }
+
+    function setSheetCellValue(doc, ns, ref, value, forceText = false) {
+      const rowNumber = Number(String(ref).match(/\d+/)?.[0] || 1);
+      const sheetData = doc.getElementsByTagName("sheetData")[0];
+      let row = [...sheetData.getElementsByTagName("row")].find(item => Number(item.getAttribute("r") || 0) === rowNumber);
+      if (!row) row = createOrReplaceRow(doc, ns, rowNumber, {});
+      const oldCell = [...row.getElementsByTagName("c")].find(cell => cell.getAttribute("r") === ref);
+      const style = oldCell ? copyAttrs(oldCell, ["s"]) : {};
+      if (oldCell) oldCell.remove();
+      const cell = makeCell(doc, ns, ref, String(value ?? ""), style, forceText);
+      const next = [...row.getElementsByTagName("c")].find(item => colToIndex(item.getAttribute("r")) > colToIndex(ref));
+      if (next) row.insertBefore(cell, next);
+      else row.appendChild(cell);
+    }
+
+    function updateDimension(doc, ref) {
+      const dimension = doc.getElementsByTagName("dimension")[0];
+      if (dimension) dimension.setAttribute("ref", ref);
+    }
+
+    function trimDataMerges(doc) {
+      const mergeCells = doc.getElementsByTagName("mergeCells")[0];
+      if (!mergeCells) return;
+      for (const merge of [...mergeCells.getElementsByTagName("mergeCell")]) {
+        const range = parseRangeRows(merge.getAttribute("ref") || "");
+        if (!range || range.max >= 10) merge.remove();
+      }
+      const remaining = mergeCells.getElementsByTagName("mergeCell").length;
+      mergeCells.setAttribute("count", String(remaining));
+      if (!remaining) mergeCells.remove();
+    }
+
+    function parseRangeRows(ref) {
+      const nums = String(ref).match(/\d+/g);
+      if (!nums?.length) return null;
+      const values = nums.map(Number);
+      return { min: Math.min(...values), max: Math.max(...values) };
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    const CRC_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function writeZipStore(files) {
+      const encoder = new TextEncoder();
+      const chunks = [];
+      const central = [];
+      let offset = 0;
+      const names = Object.keys(files).sort((a, b) => a.localeCompare(b));
+      for (const name of names) {
+        const data = files[name] instanceof Uint8Array ? files[name] : new Uint8Array(files[name]);
+        const nameBytes = encoder.encode(name);
+        const crc = crc32(data);
+        const local = new Uint8Array(30 + nameBytes.length);
+        const view = new DataView(local.buffer);
+        view.setUint32(0, 0x04034b50, true);
+        view.setUint16(4, 20, true);
+        view.setUint16(6, 0x0800, true);
+        view.setUint16(8, 0, true);
+        view.setUint16(10, 0, true);
+        view.setUint16(12, 0, true);
+        view.setUint32(14, crc, true);
+        view.setUint32(18, data.length, true);
+        view.setUint32(22, data.length, true);
+        view.setUint16(26, nameBytes.length, true);
+        local.set(nameBytes, 30);
+        chunks.push(local, data);
+
+        const cent = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cent.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        cent.set(nameBytes, 46);
+        central.push(cent);
+        offset += local.length + data.length;
+      }
+
+      const centralOffset = offset;
+      for (const c of central) {
+        chunks.push(c);
+        offset += c.length;
+      }
+      const end = new Uint8Array(22);
+      const ev = new DataView(end.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, names.length, true);
+      ev.setUint16(10, names.length, true);
+      ev.setUint32(12, offset - centralOffset, true);
+      ev.setUint32(16, centralOffset, true);
+      chunks.push(end);
+      return new Blob(chunks);
+    }
+
+    function exportJson() {
+      downloadText("PFMEA项目.json", JSON.stringify(state, null, 2), "application/json;charset=utf-8");
+    }
+
+    async function importJson(file) {
+      const data = JSON.parse(await file.text());
+      Object.assign(state, data);
+      state.opSearch = "";
+      saveState();
+      showToast("项目JSON已导入");
+    }
+
+    function render() {
+      const opSearch = document.getElementById("opSearch");
+      if (opSearch && opSearch.value !== state.opSearch) opSearch.value = state.opSearch;
+      document.getElementById("flowName").textContent = state.fileNames.flow || "未导入";
+      document.getElementById("fmeaName").textContent = state.fileNames.fmea || "未导入";
+      document.getElementById("ruleName").textContent = state.fileNames.rule || "未导入";
+      setFileStatus("flow", state.fileNames.flow ? `已导入 ${state.flowOps.length}个工序` : "待导入", state.fileNames.flow ? "ok" : "");
+      setFileStatus("fmea", state.fileNames.fmea ? `已导入 ${state.fmeaRows.length}条` : "待导入", state.fileNames.fmea ? "ok" : "");
+      setFileStatus("rule", state.fileNames.rule ? "已导入评分规则" : "待导入", state.fileNames.rule ? "ok" : "");
+      document.getElementById("opCount").textContent = state.flowOps.length;
+      document.getElementById("fmeaCount").textContent = state.fmeaRows.length;
+      document.getElementById("issueCount").textContent = state.issues.length;
+      document.getElementById("suggestionCount").textContent = state.suggestions.filter(s => s.status === "pending" || s.status === "unmatched").length;
+      renderOps();
+      renderSuggestions();
+      renderHistory();
+      renderFmeaTable();
+      renderRatings();
+      renderExportMeta();
+    }
+
+    function setFileStatus(kind, text, mode = "") {
+      const el = document.getElementById(`${kind}Status`);
+      if (!el) return;
+      el.textContent = text;
+      el.className = `file-status ${mode}`.trim();
+    }
+
+    function renderOps() {
+      const box = document.getElementById("opList");
+      const q = normalize(state.opSearch);
+      const searchedOp = extractOpCode(state.opSearch);
+      const filtered = state.flowOps.filter(op => {
+        if (!q) return true;
+        if (searchedOp) return sameOpCode(op.code, searchedOp);
+        return normalize(op.description + op.type).includes(q);
+      });
+      if (!filtered.length) {
+        box.innerHTML = '<div class="empty">没有匹配的工序</div>';
+        return;
+      }
+      box.innerHTML = "";
+      for (const op of filtered) {
+        const btn = document.createElement("button");
+        btn.className = "op-item" + (op.id === state.selectedOp ? " active" : "");
+        btn.innerHTML = `<span class="op-code">${op.code} ${op.type ? "· " + op.type : ""}</span><span class="op-desc">${displayText(op.description)}</span>`;
+        btn.onclick = () => { state.selectedOp = op.id; saveState(); };
+        box.appendChild(btn);
+      }
+    }
+
+    function renderSuggestions() {
+      const box = document.getElementById("suggestions");
+      if (!state.suggestions.length) {
+        box.innerHTML = '<div class="empty">暂无问题总结</div>';
+        return;
+      }
+      box.innerHTML = "";
+      for (const s of state.suggestions.slice(0, 30)) {
+        const issue = state.issues.find(item => item.id === s.issueId);
+        const row = state.fmeaRows.find(item => item.id === s.matchedRowId);
+        const div = document.createElement("div");
+        div.className = "suggestion " + s.status;
+        const badgeClass = s.status === "done" ? "ok" : s.status === "unmatched" ? "bad" : s.confidence === "高" ? "ok" : "warn";
+        div.innerHTML = `
+          <div class="suggestion-head">
+            <div>
+              <strong>${issue ? displayText(issue.description) : displayText(s.proposed.sourceIssue)}</strong>
+              <div class="hint">${s.evidence.length ? s.evidence.join("；") : "未找到足够匹配依据"}</div>
+            </div>
+            <span class="badge ${badgeClass}">${s.status === "done" ? "已写入" : s.confidence}</span>
+          </div>
+          <div class="suggestion-grid">
+            <div><b>建议过程功能</b>${s.proposed.processFunction || "待分配"}</div>
+            <div><b>相似条目</b>${row ? displayText(row.failureMode) : "无"}</div>
+            <div><b>潜在失效模式</b>${displayText(s.proposed.failureMode)}</div>
+            <div><b>严重度S</b>${s.proposed.severity || "待确认"}</div>
+            <div><b>发生率O</b>${s.proposed.occurrence || "待确认"}</div>
+            <div><b>探测率D / RPN</b>${s.proposed.detection || "待确认"}${s.proposed.rpn ? " / " + s.proposed.rpn : ""}</div>
+          </div>
+          <div class="issue-actions">
+            ${s.status === "unmatched" ? renderAssignSelect(s.id) : ""}
+            <button data-delete="${s.issueId}">删除问题</button>
+            <button data-merge="${s.id}" ${!s.matchedRowId || s.status === "done" ? "disabled" : ""}>合并到相似条目</button>
+            <button class="primary" data-add="${s.id}" ${s.status === "done" || !s.proposed.opId ? "disabled" : ""}>新增FMEA行</button>
+          </div>
+        `;
+        box.appendChild(div);
+      }
+      box.querySelectorAll("[data-add]").forEach(btn => btn.onclick = () => confirmSuggestion(btn.dataset.add, "add"));
+      box.querySelectorAll("[data-merge]").forEach(btn => btn.onclick = () => confirmSuggestion(btn.dataset.merge, "merge"));
+      box.querySelectorAll("[data-delete]").forEach(btn => btn.onclick = () => deleteIssue(btn.dataset.delete));
+      box.querySelectorAll("[data-assign]").forEach(sel => sel.onchange = () => assignSuggestion(sel.dataset.assign, sel.value));
+    }
+
+    function renderHistory() {
+      state.historyIssues = state.historyIssues || [];
+      const total = state.historyIssues.length;
+      const manual = state.historyIssues.filter(item => item.source === "手动录入").length;
+      const fromIssues = state.historyIssues.filter(item => item.source === "问题总结专区").length;
+      const counts = {};
+      for (const item of state.historyIssues) {
+        const op = extractOpCode(item.opHint || item.description) || "未分配";
+        counts[op] = (counts[op] || 0) + 1;
+      }
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById("historyTotal").textContent = total;
+      document.getElementById("historyManual").textContent = manual;
+      document.getElementById("historyFromIssues").textContent = fromIssues;
+      document.getElementById("historyTopOp").textContent = top ? `${top[0]}(${top[1]})` : "-";
+
+      const box = document.getElementById("historyList");
+      if (!total) {
+        box.innerHTML = '<div class="empty">暂无历史问题</div>';
+        return;
+      }
+      box.innerHTML = "";
+      for (const item of state.historyIssues.slice(0, 80)) {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+          <div>
+            <strong>${displayText(item.description)}</strong>
+            <div class="history-meta">
+              <span class="badge">${item.source || "历史"}</span>
+              <span class="badge">${item.date || ""}</span>
+              <span class="badge">${displayText(item.opHint || "未分配")}</span>
+            </div>
+          </div>
+          <button data-history-delete="${item.id}">删除</button>
+        `;
+        box.appendChild(div);
+      }
+      box.querySelectorAll("[data-history-delete]").forEach(btn => {
+        btn.onclick = () => deleteHistoryIssue(btn.dataset.historyDelete);
+      });
+    }
+
+    function renderAssignSelect(id) {
+      const options = state.flowOps.map(op => `<option value="${op.id}">${op.code} ${displayText(op.description)}</option>`).join("");
+      return `<select data-assign="${id}"><option value="">选择工序</option>${options}</select>`;
+    }
+
+    function visibleFmeaRows() {
+      if (!state.selectedOp) return state.fmeaRows;
+      return state.fmeaRows.filter(row => sameOpCode(row.opId, state.selectedOp) || sameOpCode(row.processFunction, state.selectedOp));
+    }
+
+    function renderFmeaTable() {
+      const wrap = document.getElementById("fmeaTableWrap");
+      const rows = visibleFmeaRows();
+      const selectedOp = state.flowOps.find(op => op.id === state.selectedOp);
+      document.getElementById("tableTitle").textContent = selectedOp ? `FMEA表 · ${selectedOp.code}` : "FMEA表";
+      document.getElementById("tableHint").textContent = selectedOp ? displayText(selectedOp.description) : "导入FMEA后显示条目；单元格可直接编辑";
+      if (!state.fmeaRows.length) {
+        wrap.innerHTML = '<div class="empty">请先导入FMEA文件</div>';
+        return;
+      }
+      if (!rows.length) {
+        wrap.innerHTML = '<div class="empty">当前工序没有FMEA条目</div>';
+        return;
+      }
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      thead.innerHTML = "<tr>" + FMEA_COLUMNS.map(([, title]) => `<th>${title}</th>`).join("") + "</tr>";
+      table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        for (const [key] of FMEA_COLUMNS) {
+          const td = document.createElement("td");
+          td.contentEditable = "true";
+          td.textContent = row[key] || "";
+          td.dataset.id = row.id;
+          td.dataset.key = key;
+          td.onblur = () => {
+            const target = state.fmeaRows.find(item => item.id === td.dataset.id);
+            if (!target) return;
+            target[td.dataset.key] = td.textContent.trim();
+            if (["severity", "occurrence", "detection"].includes(td.dataset.key)) target.rpn = calcRpn(target.severity, target.occurrence, target.detection);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (td.dataset.key !== "rpn") renderFmeaTable();
+          };
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      wrap.innerHTML = "";
+      wrap.appendChild(table);
+    }
+
+    function renderRatings() {
+      const panel = document.getElementById("ratingPanel");
+      const hasRatings = state.ratings.severity.length || state.ratings.occurrence.length || state.ratings.detection.length;
+      panel.style.display = hasRatings ? "grid" : "none";
+      if (!hasRatings) return;
+      panel.innerHTML = [
+        ["severity", "严重度S"],
+        ["occurrence", "发生度O"],
+        ["detection", "探测度D"]
+      ].map(([key, title]) => `
+        <div class="rating-col">
+          <h3>${title}</h3>
+          <div class="rating-list">
+            ${state.ratings[key].map(item => `
+              <div class="rating-row">
+                <strong>${item.rank}</strong>
+                <span>${displayText(item.title)}<br>${displayText(item.criteria)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function handleFile(kind, file) {
+      setFileStatus(kind, "解析中", "loading");
+      try {
+        const workbook = await parseWorkbookFile(file);
+        if (kind === "flow") importFlow(workbook);
+        if (kind === "fmea") {
+          importFmea(workbook);
+          if (file.name.toLowerCase().endsWith(".xlsx") && workbook.buffer) {
+            state.fmeaTemplateBase64 = arrayBufferToBase64(workbook.buffer);
+          } else {
+            state.fmeaTemplateBase64 = "";
+            state.fmeaSheetPath = "";
+          }
+        }
+        if (kind === "rule") importRules(workbook);
+        state.fileNames[kind] = file.name;
+        state.opSearch = "";
+        reanalyzeAll();
+        saveState();
+        showToast(`${file.name} 已导入`);
+      } catch (err) {
+        console.error(err);
+        setFileStatus(kind, "导入失败", "error");
+        showToast(err.message || "文件解析失败");
+      }
+    }
+
+    document.getElementById("flowFile").addEventListener("change", e => e.target.files[0] && handleFile("flow", e.target.files[0]));
+    document.getElementById("fmeaFile").addEventListener("change", e => e.target.files[0] && handleFile("fmea", e.target.files[0]));
+    document.getElementById("ruleFile").addEventListener("change", e => e.target.files[0] && handleFile("rule", e.target.files[0]));
+    document.getElementById("importJson").addEventListener("change", e => e.target.files[0] && importJson(e.target.files[0]));
+    document.getElementById("addIssueBtn").addEventListener("click", addIssue);
+    document.getElementById("autoScoreBtn").addEventListener("click", autoScoreCurrentForm);
+    document.getElementById("addHistoryBtn").addEventListener("click", addHistoryIssue);
+    document.getElementById("exportHistoryBtn").addEventListener("click", exportHistoryCsv);
+    document.getElementById("reanalyzeBtn").addEventListener("click", () => { reanalyzeAll(); showToast("已重新分析全部问题"); });
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("exportXlsxBtn").addEventListener("click", exportXlsx);
+    document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+    ["exportVersion", "exportDate", "exportDescription", "exportReason"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncExportMetaFromForm);
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!confirm("确认清空浏览器本地保存的数据？原始Excel文件不会被修改。")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+    document.getElementById("opSearch").addEventListener("input", e => {
+      state.opSearch = e.target.value;
+      renderOps();
+    });
+
+    document.getElementById("issueDate").value = today();
+    loadState();
+    render();
+  </script>
+</body>
+</html>

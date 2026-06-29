@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PFMEA问题分析工具 图文使用说明</title>
+  <style>
+    :root {
+      --ink: #102a3a;
+      --muted: #5e7180;
+      --line: #d8e3ea;
+      --soft: #f4f8fa;
+      --brand: #0f7891;
+      --brand-dark: #0b5f73;
+      --warn: #93650d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #edf3f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.72;
+    }
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 24px 56px;
+    }
+    header {
+      display: grid;
+      gap: 18px;
+      padding: 28px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(17, 42, 58, .06);
+    }
+    .logo {
+      width: 220px;
+      height: auto;
+    }
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    .lead {
+      margin: 0;
+      max-width: 780px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    main {
+      display: grid;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    section {
+      padding: 24px 28px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(17, 42, 58, .04);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 17px;
+    }
+    p { margin: 8px 0; }
+    ol, ul { padding-left: 24px; margin: 8px 0 0; }
+    li { margin: 5px 0; }
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #eef5f7;
+      color: var(--brand-dark);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .95em;
+    }
+    figure {
+      margin: 18px 0 6px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid #c8d7df;
+      background: #fff;
+    }
+    figcaption {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--brand);
+      background: #edf8fb;
+      color: #24495a;
+      border-radius: 6px;
+    }
+    .warning {
+      border-left-color: #d79b17;
+      background: #fff8e8;
+      color: var(--warn);
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .step {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f9fcfd;
+    }
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--brand-dark);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #eef5f7; }
+    @media (max-width: 780px) {
+      .page { padding: 18px 12px 36px; }
+      header, section { padding: 20px 16px; }
+      h1 { font-size: 26px; }
+      .steps { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; }
+      .page { max-width: none; padding: 0; }
+      header, section { box-shadow: none; break-inside: avoid; }
+      figure { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <img class="logo" src="docs/images/logo.png" alt="Tenneco 标识">
+      <div>
+        <h1>PFMEA问题分析工具 图文使用说明</h1>
+        <p class="lead">本说明用于指导离线打开 <code>fmea-tool.html</code>，导入流程图、FMEA文件和评分规则，录入问题并导出更新后的 PFMEA 文件。</p>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>一、准备文件</h2>
+        <p>使用前请确认同一文件夹内至少包含以下内容：</p>
+        <table>
+          <thead>
+            <tr><th>文件</th><th>用途</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>fmea-tool.html</code></td><td>PFMEA问题分析工具主程序，双击即可打开。</td></tr>
+            <tr><td><code>流程图.xlsx</code></td><td>提供工序、OP编号、工序描述等流程信息。</td></tr>
+            <tr><td><code>FMEA文件.xlsx</code></td><td>作为现有 PFMEA 数据来源，也是导出 Excel 的模板来源。</td></tr>
+            <tr><td><code>规则.xlsx</code></td><td>提供 S / O / D 评分规则，供工具自动分析评分。</td></tr>
+          </tbody>
+        </table>
+        <div class="note">推荐直接使用离线数据包中的 <code>数据文件</code> 文件夹，避免选错版本。</div>
+      </section>
+
+      <section>
+        <h2>二、打开工具</h2>
+        <ol>
+          <li>解压离线包后，双击 <code>fmea-tool.html</code>。</li>
+          <li>建议使用最新版 Chrome、Edge 或 Safari 打开。</li>
+          <li>页面在浏览器本地运行，不需要安装软件，也不需要联网。</li>
+        </ol>
+        <figure>
+          <img src="docs/images/01-tool-home.png" alt="PFMEA问题分析工具首页">
+          <figcaption>图 1：工具首页。顶部为导出和项目数据按钮，左侧为工序列表，中间为文件导入、问题录入、历史问题和 FMEA 表。</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>三、导入数据文件</h2>
+        <p>在“文件导入”区域依次选择三个文件：</p>
+        <div class="steps">
+          <div class="step"><strong>1. 选择流程图</strong>选择 <code>流程图.xlsx</code>，导入后左侧显示流程工序。</div>
+          <div class="step"><strong>2. 选择FMEA</strong>选择 <code>FMEA文件.xlsx</code>，导入后下方显示 FMEA 表。</div>
+          <div class="step"><strong>3. 选择评分规则</strong>选择 <code>规则.xlsx</code>，导入后可自动分析 S / O / D。</div>
+        </div>
+        <figure>
+          <img src="docs/images/02-file-import.png" alt="文件导入区域截图">
+          <figcaption>图 2：文件导入区域。状态从“待导入”变为“已导入”后，表示文件解析成功。</figcaption>
+        </figure>
+        <div class="note warning">浏览器不会直接修改原始 Excel。所有新增和修改结果只会体现在导出的文件中。</div>
+      </section>
+
+      <section>
+        <h2>四、新增问题并自动分析</h2>
+        <ol>
+          <li>在“问题总结专区”填写潜在失效模式、工序或 OP 编号、要求、失效后果、潜在要因、现有控制和责任人等信息。</li>
+          <li>如果需要先预估 S / O / D，点击“自主分析S/O/D”。</li>
+          <li>确认内容后点击“新增问题并分析”。工具会根据流程图、既有 FMEA 和评分规则生成建议。</li>
+          <li>在建议区域确认后，可选择“合并到相似条目”或“新增FMEA行”。</li>
+        </ol>
+        <figure>
+          <img src="docs/images/03-issue-summary.png" alt="问题总结专区截图">
+          <figcaption>图 3：问题总结专区。填写问题后，工具会形成待确认建议，确认后写入 FMEA。</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>五、查看和编辑 FMEA 表</h2>
+        <ul>
+          <li>导入流程图后，左侧会显示工序列表，可按工序筛选下方 FMEA 表。</li>
+          <li>导入 FMEA 后，下方表格会显示对应条目。</li>
+          <li>表格单元格支持直接编辑。修改 S / O / D 后，RPN 会按评分重新计算。</li>
+        </ul>
+        <div class="note">如果某个工序没有匹配条目，下方会提示“当前工序没有FMEA条目”。这不代表导入失败，只表示该工序暂未找到对应数据。</div>
+      </section>
+
+      <section>
+        <h2>六、维护历史问题</h2>
+        <p>“历史问题总结”用于记录过往问题，便于持续统计和后续分析。可以手动新增历史问题，也可以从问题总结专区形成记录。</p>
+        <figure>
+          <img src="docs/images/04-history-export.png" alt="历史问题总结区域截图">
+          <figcaption>图 4：历史问题总结区域。可录入历史问题，也可导出历史 CSV。</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>七、导出结果</h2>
+        <p>页面顶部提供以下导出和项目数据按钮：</p>
+        <table>
+          <thead>
+            <tr><th>按钮</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>导出FMEA CSV</td><td>导出当前 FMEA 数据为 CSV，适合快速查看或二次处理。</td></tr>
+            <tr><td>导出FMEA Excel</td><td>按原始 FMEA Excel 模板生成更新后的 Excel 文件，并同步更新“更改记录”和“一览表目录”。</td></tr>
+            <tr><td>导出项目JSON</td><td>保存当前项目状态，便于下次继续编辑或换电脑使用。</td></tr>
+            <tr><td>导入项目JSON</td><td>恢复之前导出的项目状态。</td></tr>
+            <tr><td>清空本地数据</td><td>清除浏览器本地保存的当前项目数据。</td></tr>
+          </tbody>
+        </table>
+        <div class="note warning">导出 FMEA Excel 前，请确保已导入原始 <code>FMEA文件.xlsx</code>。如果只导入了项目 JSON，但没有重新导入原始 FMEA 文件，Excel 模板可能无法生成。</div>
+      </section>
+
+      <section>
+        <h2>八、换电脑继续使用</h2>
+        <ol>
+          <li>在原电脑点击“导出项目JSON”。</li>
+          <li>将 <code>fmea-tool.html</code>、数据文件和导出的 JSON 一起复制到新电脑。</li>
+          <li>在新电脑双击打开 <code>fmea-tool.html</code>。</li>
+          <li>点击“导入项目JSON”恢复编辑状态。</li>
+          <li>如需导出 Excel，请重新选择原始 <code>FMEA文件.xlsx</code>。</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>九、常见问题</h2>
+        <h3>1. 打不开网页怎么办？</h3>
+        <p>请确认文件没有被压缩包预览模式打开。先完整解压，再双击 <code>fmea-tool.html</code>。</p>
+        <h3>2. 导入后没有工序或条目怎么办？</h3>
+        <p>请确认选择的是正确的 <code>流程图.xlsx</code> 和 <code>FMEA文件.xlsx</code>。如果文件结构被改动，工具可能无法识别指定工作表。</p>
+        <h3>3. 自动评分为空怎么办？</h3>
+        <p>请先导入 <code>规则.xlsx</code>。如果规则文件未命中，工具会保留空值，用户可人工填写 S / O / D。</p>
+        <h3>4. 原始 Excel 会被覆盖吗？</h3>
+        <p>不会。工具只读取原始文件，更新结果需要通过“导出FMEA Excel”另存为新文件。</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

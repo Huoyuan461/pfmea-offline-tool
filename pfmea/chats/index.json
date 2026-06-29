@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-05-15T11:31:44+00:00",
+  "chats": [
+    {
+      "chatId": "offline-package-initial",
+      "title": "PFMEA 离线包初始导入",
+      "path": "chats/offline-package-initial.json",
+      "updatedAt": "2026-05-15T11:31:44+00:00",
+      "stats": {
+        "flowOpCount": 80,
+        "fmeaRowCount": 911,
+        "severityRuleCount": 10,
+        "occurrenceRuleCount": 10,
+        "detectionRuleCount": 10,
+        "issueCount": 0,
+        "historyIssueCount": 0,
+        "suggestionCount": 0
+      }
+    }
+  ]
+}
